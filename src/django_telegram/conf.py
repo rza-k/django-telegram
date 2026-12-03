@@ -29,5 +29,8 @@ class Conf:
     def PROXY_SOCKS(self) -> str:
         return self._s.get("PROXY_SOCKS", "")
 
+    @property
+    def QUERY_LOGGER(self) -> bool | dict:
+        return self._s.get("QUERY_LOGGER", False)
 
 conf = Conf()

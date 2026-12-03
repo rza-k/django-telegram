@@ -1,3 +1,4 @@
+from .conf import conf
 from .handlers import (
     CallbackQueryHandler,
     ChosenInlineResultHandler,
@@ -39,7 +40,22 @@ class Dispatcher:
         if base is None:
             return
 
-        for cls in base.__subclasses__():
+        # for cls in base.__subclasses__():
+        #     cls().handle(self.update)
+
+        handlers = base.__subclasses__()
+        if not conf.QUERY_LOGGER:
+            self._run(handlers)
+            return
+
+        from .query_logger import describe_update, inspect_queries
+
+        names = ", ".join(cls.__name__ for cls in handlers) or "no handler"
+        with inspect_queries(describe_update(self.update), names):
+            self._run(handlers)
+
+    def _run(self, handlers):
+        for cls in handlers:
             cls().handle(self.update)
 
     def _pick_base(self):
