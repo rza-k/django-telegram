@@ -149,6 +149,7 @@ TELEGRAM = {
 | `BOT_TOKEN` | Yes | n/a | Your bot token from [@BotFather](https://t.me/BotFather). |
 | `TM_WEBHOOK_URL` | Yes | n/a | Base URL of the Telegram Bot API. Use `https://api.telegram.org`, or the address of your own local Bot API server. |
 | `PROXY_SOCKS` | No | `""` | SOCKS proxy for outgoing requests, e.g. `127.0.0.1:1080`. |
+|`QUERY_LOGGER` | No |	`False` |	Enables query logging to detect potential N+1 queries, duplicate queries, and slow database queries. Results are displayed directly in the terminal.|
 
 If a required key is missing, `ImproperlyConfigured` is raised and the message tells you which one.
 
@@ -212,22 +213,42 @@ class Commands(CommandHandler):
             bot.send_message(chat_id=chat_id, text="Hello!")
 ```
 
-Now register the file by importing it in your app's `__init__.py`:
+### Registering Handlers
+
+To register your handlers, import them inside the `ready()` method of your app's `AppConfig` class.
+
+For example, in `bot/apps.py`:
 
 ```python
-# bot/__init__.py
-from .handlers import command_handlers  # noqa: F401
+from django.apps import AppConfig
+
+
+class BotConfig(AppConfig):
+    name = 'apps.bot'
+
+    def ready(self):
+        from .handlers import (
+            callback_query_handlers,  # noqa: F401
+            command_handlers,  # noqa: F401
+            message_handlers,  # noqa: F401
+        )
 ```
 
-> [!IMPORTANT]
-> **A handler only exists once its file has been imported.**
->
-> The dispatcher finds your handlers by looking at the subclasses of `CommandHandler`, `MessageHandler`, and the other base classes. If the file that defines a class is never imported, the dispatcher sees nothing and the update is silently ignored.
->
-> Django loads `bot/__init__.py` when it starts (because `bot` is in `INSTALLED_APPS`), so your handlers are registered before the first update arrives. Each time you add a handler file, add it to the import in `bot/__init__.py`.
+[!IMPORTANT]
+A handler only exists once its file has been imported.
 
-> [!NOTE]
-> `bot/__init__.py` runs before Django's app registry is ready. If a handler file imports your Django models at the top, startup fails with `AppRegistryNotReady`. Import the models inside `handle()` instead.
+The dispatcher discovers handlers by looking at subclasses of CommandHandler, MessageHandler, and other handler base classes.
+
+If a handler file is never imported, the dispatcher won't discover its classes, and the corresponding updates may be silently ignored.
+
+Django automatically calls AppConfig.ready() during application initialization. This ensures that all handler modules are imported and registered before the first update arrives.
+
+Whenever you create a new handler file, add it to the imports inside ready() in your app's apps.py.
+
+[!NOTE]
+Avoid importing Django models at the top level of handler modules. The Django app registry may not be fully ready when these modules are imported.
+
+Instead, import models inside handle() or the relevant handler method.
 
 ### 6. Tell Telegram where your webhook is
 
@@ -522,6 +543,68 @@ class InlineQueries(InlineQueryHandler):
 ```
 
 Inline mode must be enabled for your bot in [@BotFather](https://t.me/BotFather) (`/setinline`). Do not forget to import the file in `bot/__init__.py`.
+
+## Slow handlers
+Telegram expects your webhook to answer quickly. If it does not get a `200` in time, it sends the same update again, and your bot may reply twice.
+
+The rule is simple: **the view only receives the update, puts it in a queue, and returns `200` immediately.** The handlers run later in a worker. `Dispatcher` accepts a JSON string, so you can pass the raw request body straight to the task.
+
+The library does not depend on any task queue. Use whatever your project already has (Celery, Django tasks, RQ, ...). Here is an example with Celery.
+
+```python
+# bot/views.py
+import json
+
+from django.core.cache import cache
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .tasks import process_update
+
+
+class TelegramWebhookView(APIView):
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request: Request) -> Response:
+        body = request.body.decode()
+
+        try:
+            update_id = json.loads(body)["update_id"]
+        except (ValueError, KeyError):
+            return Response({"ok": True})  # malformed: answer 200 so it is not retried
+
+        # Telegram (and most queues) can deliver the same update more than once.
+        # cache.add is atomic: it returns False if the key already exists.
+        if not cache.add(f"telegram:update:{update_id}", 1, timeout=3600):
+            return Response({"ok": True})
+
+        process_update.delay(body)
+        return Response({"ok": True})
+```
+
+```python
+# bot/tasks.py
+from celery import shared_task
+from django_telegram import Dispatcher
+
+from .handlers import router
+
+
+@shared_task
+def process_update(body: str):
+    Dispatcher(body, router).dispatch()
+```
+
+Things to keep in mind:
+
+- **Always answer `200`**, even when something is wrong with the request body. Any `4xx` or `5xx` makes Telegram retry the same update.
+- **Deduplicate by `update_id`.** A cache key is enough for most bots. If a duplicate would be costly (payments, orders), use a database table with a unique constraint on `update_id` instead.
+- **Answer callback queries first.** Call `answer_callback_query` at the start of the handler, so the button stops spinning even if the rest of the work takes a while.
+- **Handle rate limits.** When Telegram answers `429`, `TelegramAPIError` carries the delay in `error.retry_after`. Retry the task after that many seconds instead of retrying immediately.
+- **Order is not guaranteed with several workers.** If two messages from the same user must be handled in order (for example the steps of a form), use a single worker or a per-chat lock.
+- **A plain thread is fine for tests only.** On a production server (gunicorn, uwsgi) a worker can be killed before the thread finishes.
 
 ## Calling the API directly
 
