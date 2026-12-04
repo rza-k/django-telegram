@@ -1,40 +1,50 @@
 # django-telegram-bot-api
 
-A typed Telegram Bot API client for Django.
+A typed, synchronous Telegram Bot API client for Django.
 
-Every Bot API method is a plain Python method, every Telegram type is a [Pydantic](https://docs.pydantic.dev/) model, and responses come back as typed objects instead of raw dictionaries.
-
-```bash
-pip install django-telegram-bot-api
-```
+Bot API methods are plain Python methods, Telegram types are [Pydantic](https://docs.pydantic.dev/) models, and a small dispatcher routes incoming updates to your handler classes.
 
 ```python
 from django_telegram import Telegram
 
-bot = Telegram()  # reads BOT_TOKEN from your Django settings
+bot = Telegram()  # reads your Django settings
 message = bot.send_message(chat_id=123456, text="Hello!")
-print(message.chat.id)
+print(message.message_id, message.chat.id)
 ```
 
 > The package is installed as `django-telegram-bot-api` and imported as `django_telegram`.
 
-## Features
-
-- **Every Bot API method** on a single `Telegram` client: send messages, answer callback queries, set webhooks, and the rest of the API.
-- **Every Telegram type** as a Pydantic model, with validation and editor autocompletion.
-- **Typed responses.** Use `message.chat.id` or `update.callback_query.data` instead of digging through dictionaries.
-- **A small dispatcher.** Write one class per kind of update (commands, messages, button presses, inline queries) and the library routes incoming updates to it.
-- **Built for Django.** Configuration comes from your Django settings, and you keep your own views and URLs.
-- **Synchronous.** No event loop or async runtime required.
-
 ## Contents
 
+- [Features](#features)
+- [Requirements](#requirements)
 - [Installation](#installation)
 - [Quick start](#quick-start)
-- [Handling updates](#handling-updates)
-- [More examples](#more-examples)
-- [Calling the API directly](#calling-the-api-directly)
+- [How dispatching works](#how-dispatching-works)
+- [Handler examples](#handler-examples)
+- [Using the client](#using-the-client)
+- [Error handling](#error-handling)
+- [Payments](#payments)
+- [Background processing](#background-processing)
+- [Query logger](#query-logger)
 - [Configuration reference](#configuration-reference)
+- [Known limitations](#known-limitations)
+
+## Features
+
+- A `Telegram` client with methods for messages, media, chats, inline mode, payments, stickers and more.
+- Pydantic models for Telegram objects, with validation and editor autocompletion.
+- A class-based dispatcher for commands, messages, callback queries and inline queries.
+- Configuration through Django settings. You keep your own views and URLs.
+- No async runtime required.
+- An optional query logger that reports N+1, duplicate and slow database queries.
+
+## Requirements
+
+- Python 3.13+
+- Django 6.1.2+
+
+`djangorestframework`, `pydantic`, `requests` and `rich` are installed as dependencies.
 
 ## Installation
 
@@ -48,153 +58,69 @@ or with [uv](https://docs.astral.sh/uv/):
 uv add django-telegram-bot-api
 ```
 
-You do **not** need to add `django_telegram` to `INSTALLED_APPS`.
+To send requests through a SOCKS proxy, also install the SOCKS extra of `requests`:
 
-Requirements are listed in `pyproject.toml` (Python 3.13+ at the time of writing).
+```bash
+pip install "requests[socks]"
+```
+
+You do not need to add `django_telegram` to `INSTALLED_APPS`.
 
 ## Quick start
 
-This walks you from zero to a bot that answers `/start`. It has six steps:
+At the end of these steps your bot answers `/start`. The final layout is:
 
-1. Add the URL
-2. Add the webhook view
-3. Configure your settings
-4. Create the bot client
-5. Write a handler
-6. Tell Telegram where your webhook is
+```text
+bot/
+├── __init__.py
+├── apps.py
+├── client.py
+├── urls.py
+├── views.py
+└── handlers/
+    ├── __init__.py          (empty)
+    └── command_handlers.py
+```
 
-### 1. Add the URL
-
-Create a Django app for your bot (this guide calls it `bot`):
+### 1. Create an app
 
 ```bash
 python manage.py startapp bot
+mkdir bot/handlers
+touch bot/handlers/__init__.py
 ```
 
-Add it to `INSTALLED_APPS`, then add the route to the app, and include the app in your project URLs:
+### 2. Configure settings
+
+Create a bot with [@BotFather](https://t.me/BotFather), then add:
 
 ```python
-# bot/urls.py
-from django.urls import path
+# config/settings.py
+import os
 
-from .views import TelegramWebhookView
-
-app_name = "bot"
-
-urlpatterns = [
-    path("webhook/", TelegramWebhookView.as_view(), name="webhook"),
+INSTALLED_APPS = [
+    # ...
+    "bot",
 ]
-```
 
-```python
-# config/urls.py
-from django.urls import include, path
-
-urlpatterns = [
-    path("bot/", include("bot.urls", namespace="bot")),
-]
-```
-
-Your webhook is now served at `https://your-domain.com/bot/webhook/`.
-
-### 2. Add the webhook view
-
-The view receives Telegram's updates and passes them to the dispatcher:
-
-```python
-# bot/views.py
-import logging
-
-from django_telegram import Dispatcher, Update
-from rest_framework import status
-from rest_framework.request import Request
-from rest_framework.response import Response
-from rest_framework.views import APIView
-
-logger = logging.getLogger(__name__)
-
-
-class TelegramWebhookView(APIView):
-    authentication_classes = []
-    permission_classes = []
-
-    def post(self, request: Request) -> Response:
-        try:
-            update = Update(**request.data)
-            Dispatcher(update).dispatch()
-        except Exception:
-            logger.exception("Error while processing Telegram update")
-
-        # Always answer 200, otherwise Telegram keeps retrying the same update.
-        return Response({"ok": True}, status=status.HTTP_200_OK)
-```
-
-> [!NOTE]
-> The view uses Django REST framework only because it is convenient. The library itself does not depend on it. Any Django view that builds an `Update` from the request body and calls `Dispatcher(update).dispatch()` works. `authentication_classes = []` and `permission_classes = []` make sure your project's default DRF permissions do not reject Telegram's requests.
-
-### 3. Configure your settings
-
-Create a bot with [@BotFather](https://t.me/BotFather) to get a token, then add a `TELEGRAM` dictionary to your Django settings:
-
-```python
-# settings.py
 TELEGRAM = {
-    "BOT_TOKEN": "your-telegram-bot-token",
+    "BOT_TOKEN": os.environ["TELEGRAM_BOT_TOKEN"],
     "TM_WEBHOOK_URL": "https://api.telegram.org",
 }
 ```
 
-| Key | Required | Default | Description |
-|---|---|---|---|
-| `BOT_TOKEN` | Yes | n/a | Your bot token from [@BotFather](https://t.me/BotFather). |
-| `TM_WEBHOOK_URL` | Yes | n/a | Base URL of the Telegram Bot API. Use `https://api.telegram.org`, or the address of your own local Bot API server. |
-| `PROXY_SOCKS` | No | `""` | SOCKS proxy for outgoing requests, e.g. `127.0.0.1:1080`. |
-|`QUERY_LOGGER` | No |	`False` |	Enables query logging to detect potential N+1 queries, duplicate queries, and slow database queries. Results are displayed directly in the terminal.|
+`TM_WEBHOOK_URL` is the base URL of the **Bot API server**, not the address of your webhook. Do not add a trailing slash.
 
-If a required key is missing, `ImproperlyConfigured` is raised and the message tells you which one.
-
-> [!TIP]
-> Keep secrets out of your repository by reading them from environment variables:
->
-> ```python
-> import os
->
-> TELEGRAM = {
->     "BOT_TOKEN": os.environ["TELEGRAM_BOT_TOKEN"],
->     "TM_WEBHOOK_URL": os.getenv("TELEGRAM_API_URL", "https://api.telegram.org"),
-> }
-> ```
-
-### 4. Create the bot client
-
-Create one shared client that all your handlers will import:
+### 3. Create a client
 
 ```python
 # bot/client.py
 from django_telegram import Telegram
 
-bot = Telegram()  # reads BOT_TOKEN and TM_WEBHOOK_URL from settings
+bot = Telegram()
 ```
 
-> [!NOTE]
-> You can still pass a token explicitly, for example in tests or when running several bots: `Telegram(token="123456:ABC-DEF")`.
-
-Your app will end up looking like this:
-
-```text
-bot/
-├── __init__.py
-├── client.py
-├── urls.py
-├── views.py
-└── handlers/
-    ├── __init__.py
-    └── command_handlers.py
-```
-
-### 5. Write a handler
-
-Handlers are classes. You inherit from one base class per kind of update and implement `handle(self, update)`. Commands (any message that starts with `/`) go to `CommandHandler`:
+### 4. Write a handler and register it
 
 ```python
 # bot/handlers/command_handlers.py
@@ -206,122 +132,194 @@ from bot.client import bot
 class Commands(CommandHandler):
 
     def handle(self, update: Update):
-        chat_id = update.message.chat.id
-        text = update.message.text
-
-        if text.startswith("/start"):
-            bot.send_message(chat_id=chat_id, text="Hello!")
+        if update.message.text.startswith("/start"):
+            bot.send_message(chat_id=update.message.chat.id, text="Hello!")
 ```
 
-### Registering Handlers
-
-To register your handlers, import them inside the `ready()` method of your app's `AppConfig` class.
-
-For example, in `bot/apps.py`:
+The dispatcher finds handlers among the subclasses of the base classes. A class only exists once its module has been imported, so import every handler module in `AppConfig.ready()`:
 
 ```python
+# bot/apps.py
 from django.apps import AppConfig
 
 
 class BotConfig(AppConfig):
-    name = 'apps.bot'
+    name = "bot"  # use "apps.bot" if the app lives in an apps/ package
 
     def ready(self):
-        from .handlers import (
-            callback_query_handlers,  # noqa: F401
-            command_handlers,  # noqa: F401
-            message_handlers,  # noqa: F401
-        )
+        from .handlers import command_handlers  # noqa: F401
 ```
 
-[!IMPORTANT]
-A handler only exists once its file has been imported.
+If you forget the import, there is no error: the update is silently ignored.
 
-The dispatcher discovers handlers by looking at subclasses of CommandHandler, MessageHandler, and other handler base classes.
+### 5. Add the webhook view
 
-If a handler file is never imported, the dispatcher won't discover its classes, and the corresponding updates may be silently ignored.
+```python
+# bot/views.py
+import logging
 
-Django automatically calls AppConfig.ready() during application initialization. This ensures that all handler modules are imported and registered before the first update arrives.
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+from django_telegram import Dispatcher
 
-Whenever you create a new handler file, add it to the imports inside ready() in your app's apps.py.
+logger = logging.getLogger(__name__)
 
-[!NOTE]
-Avoid importing Django models at the top level of handler modules. The Django app registry may not be fully ready when these modules are imported.
 
-Instead, import models inside handle() or the relevant handler method.
+@csrf_exempt
+@require_POST
+def webhook(request):
+    try:
+        Dispatcher(request.body).dispatch()
+    except Exception:
+        logger.exception("Error while processing Telegram update")
 
-### 6. Tell Telegram where your webhook is
+    # Answer 200 even after an error, otherwise Telegram resends the update.
+    return HttpResponse()
+```
 
-Telegram needs to know which URL to send updates to. Register it once with a `curl` request to the Bot API (replace `<BOT_TOKEN>` with your bot token and the URL with your own):
+`Dispatcher` accepts an `Update`, a `dict`, or a JSON `str` / `bytes`. If you prefer Django REST framework, call `Dispatcher(request.data).dispatch()` from an `APIView`.
+
+### 6. Add the URL
+
+```python
+# bot/urls.py
+from django.urls import path
+
+from .views import webhook
+
+urlpatterns = [
+    path("webhook/", webhook, name="telegram-webhook"),
+]
+```
+
+```python
+# config/urls.py
+from django.urls import include, path
+
+urlpatterns = [
+    path("bot/", include("bot.urls")),
+]
+```
+
+### 7. Register the webhook with Telegram
+
+The client has no `set_webhook` method yet, so call the Bot API directly:
 
 ```bash
 curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
   -d "url=https://your-domain.com/bot/webhook/"
 ```
 
-If it worked, Telegram answers:
-
-```json
-{"ok": true, "result": true, "description": "Webhook was set"}
-```
-
-To check the current webhook at any time:
+Check the status at any time:
 
 ```bash
 curl "https://api.telegram.org/bot<BOT_TOKEN>/getWebhookInfo"
 ```
 
-If you use your own local Bot API server, replace `https://api.telegram.org` with its address (the same value as `TM_WEBHOOK_URL` in your settings).
+The official Bot API requires a public HTTPS address. For local development use a tunnel such as [ngrok](https://ngrok.com/) or [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/).
 
-Telegram only delivers webhooks over **HTTPS** to a public address. While developing locally, expose your server with a tunnel such as [ngrok](https://ngrok.com/) or [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) and use the tunnel URL.
+### Optional: webhook secret token
 
-Now send `/start` to your bot. It should answer `Hello!`.
-## Handling updates
+You can use this or leave it out; the bot works either way. With it, your view rejects requests that do not come with your secret, so someone who knows the URL cannot send fake updates.
 
-`Dispatcher` looks at an incoming update, decides what kind it is, and calls `handle(update)` on your subclass of the matching base class.
+**Without it:** use steps 5 and 7 as written above.
 
-| What the user does | Base class to inherit from |
-|---|---|
-| Sends a command such as `/start` | `CommandHandler` |
-| Sends anything else (text, photo, document, voice, ...) | `MessageHandler` |
-| Presses an inline button | `CallbackQueryHandler` |
-| Types `@yourbot something` in any chat | `InlineQueryHandler` |
-| Picks one of your inline results | `ChosenInlineResultHandler` |
-
-Things to know:
-
-- **The dispatcher does not look at the command name or the text.** Every command goes to your `CommandHandler` subclass, and you decide what to do for `/start`, `/help`, and so on inside `handle()`.
-- **One class per kind is the intended setup.** If you define several subclasses of the same base class, all of them are called, in the order they were defined.
-- **Updates with no matching handler are ignored.** If you do not write a `CallbackQueryHandler`, button presses are simply dropped.
-- **Handlers run inside the web request.** Hand slow work (long downloads, heavy computation) to a task queue such as Celery.
-
-The next section shows one example of each.
-
-## More examples
-
-All examples assume the shared client from step 4 (`from bot.client import bot`) and the layout below. Remember to import each new file in `bot/__init__.py`.
-
-```text
-bot/handlers/
-├── __init__.py              (empty)
-├── command_handlers.py
-├── message_handlers.py
-└── callback_query_handlers.py
-```
+**With it:** add your own setting:
 
 ```python
-# bot/__init__.py
-from .handlers import (
-    callback_query_handlers,  # noqa: F401
-    command_handlers,  # noqa: F401
-    message_handlers,  # noqa: F401
-)
+# config/settings.py
+TELEGRAM_WEBHOOK_SECRET = os.environ["TELEGRAM_WEBHOOK_SECRET"]
 ```
 
-### Commands: several commands and a reply keyboard
+Check the header in the view:
+
+```python
+# bot/views.py
+import logging
+
+from django.conf import settings
+from django.http import HttpResponse, HttpResponseForbidden
+from django.utils.crypto import constant_time_compare
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+from django_telegram import Dispatcher
+
+logger = logging.getLogger(__name__)
+
+
+@csrf_exempt
+@require_POST
+def webhook(request):
+    secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+    if not constant_time_compare(secret, settings.TELEGRAM_WEBHOOK_SECRET):
+        return HttpResponseForbidden()
+
+    try:
+        Dispatcher(request.body).dispatch()
+    except Exception:
+        logger.exception("Error while processing Telegram update")
+
+    return HttpResponse()
+```
+
+And send the same value when registering the webhook:
+
+```bash
+curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
+  -d "url=https://your-domain.com/bot/webhook/" \
+  -d "secret_token=<YOUR_SECRET>"
+```
+
+The secret may contain `A-Z`, `a-z`, `0-9`, `_` and `-` (1 to 256 characters).
+
+## How dispatching works
+
+| Incoming update | Base class |
+|---|---|
+| Message whose text starts with `/` | `CommandHandler` |
+| Any other message (text, photo, document, voice, ...) | `MessageHandler` |
+| Callback query (inline button) | `CallbackQueryHandler` |
+| Inline query | `InlineQueryHandler` |
+| Chosen inline result | `ChosenInlineResultHandler` |
+| Anything else (`edited_message`, `channel_post`, `pre_checkout_query`, ...) | ignored |
+
+Rules to keep in mind:
+
+- The dispatcher does not match command names. Every command reaches your `CommandHandler`, and you branch inside `handle()`.
+- **All** direct subclasses of the matching base class run, in the order they were defined. One per base class is the simplest setup.
+- Only **direct** subclasses are found. With `class Base(CommandHandler)` and `class Start(Base)`, only `Base` runs.
+- A new handler instance is created for each update. Keep user state in the database or cache, not on `self`.
+- If a handler raises, the handlers after it do not run.
+- Handlers run synchronously, in the process that calls `dispatch()`.
+
+## Handler examples
+
+For each new module, add it to `ready()`:
+
+```python
+# bot/apps.py
+from django.apps import AppConfig
+
+
+class BotConfig(AppConfig):
+    name = "bot"
+
+    def ready(self):
+        from .handlers import (  # noqa: F401
+            callback_query_handlers,
+            command_handlers,
+            inline_query_handlers,
+            message_handlers,
+        )
+```
+
+### Commands, arguments and a reply keyboard
 
 ```python
 # bot/handlers/command_handlers.py
+from html import escape
+
 from django_telegram import CommandHandler, Update
 from django_telegram.telegram_models import KeyboardButton, ReplyKeyboardMarkup
 
@@ -332,18 +330,17 @@ class Commands(CommandHandler):
 
     def handle(self, update: Update):
         chat_id = update.message.chat.id
-        text = update.message.text
+        command, *args = update.message.text.split()
+        command = command.split("@")[0]  # "/start@my_bot" -> "/start"
 
-        if text.startswith("/start"):
+        if command == "/start":
             bot.send_message(chat_id=chat_id, text="Hello!")
 
-        elif text.startswith("/help"):
-            bot.send_message(
-                chat_id=chat_id,
-                text="Send /products to see what we sell.",
-            )
+        elif command == "/greet":
+            name = args[0] if args else "stranger"
+            bot.send_message(chat_id=chat_id, text=f"Hello, {escape(name)}!")
 
-        elif text.startswith("/products"):
+        elif command == "/products":
             bot.send_message(
                 chat_id=chat_id,
                 text="Choose one:",
@@ -352,10 +349,6 @@ class Commands(CommandHandler):
                         [
                             KeyboardButton(text="product 1"),
                             KeyboardButton(text="product 2"),
-                        ],
-                        [
-                            KeyboardButton(text="product 3"),
-                            KeyboardButton(text="product 4"),
                         ],
                     ],
                     resize_keyboard=True,
@@ -366,76 +359,14 @@ class Commands(CommandHandler):
             bot.send_message(chat_id=chat_id, text="Unknown command.")
 ```
 
-### Commands: reading arguments
-
-Telegram sends everything after the command in the same text, so `/greet Reza` arrives as `"/greet Reza"`:
-
-```python
-class Commands(CommandHandler):
-
-    def handle(self, update: Update):
-        chat_id = update.message.chat.id
-        parts = update.message.text.split()
-
-        command = parts[0]   # "/greet"
-        args = parts[1:]     # ["Reza"]
-
-        if command == "/greet":
-            name = args[0] if args else "stranger"
-            bot.send_message(chat_id=chat_id, text=f"Hello, {name}!")
-```
-
-> [!TIP]
-> In groups, Telegram may send commands as `/greet@yourbot`. If your bot is used in groups, strip the suffix with `command.split("@")[0]`.
-
-### Messages: reply keyboard text and an inline button
-
-When the user presses a **reply keyboard** button, Telegram sends its text as a normal message, so you handle it in a `MessageHandler`. Here the bot answers with a message that has an **inline button** attached:
+### Messages, media and an inline keyboard
 
 ```python
 # bot/handlers/message_handlers.py
+from html import escape
+
 from django_telegram import MessageHandler, Update
 from django_telegram.telegram_models import InlineKeyboardButton, InlineKeyboardMarkup
-
-from bot.client import bot
-
-
-class Messages(MessageHandler):
-
-    def handle(self, update: Update):
-        chat_id = update.message.chat.id
-        text = update.message.text
-
-        if text == "product 1":
-            bot.send_message(
-                chat_id=chat_id,
-                text="product 1",
-                reply_markup=InlineKeyboardMarkup(
-                    inline_keyboard=[
-                        [
-                            InlineKeyboardButton(text="Details", callback_data="pro1"),
-                            InlineKeyboardButton(text="Buy", callback_data="buy:1"),
-                        ],
-                        [
-                            InlineKeyboardButton(text="Open website", url="https://example.com"),
-                        ],
-                    ],
-                ),
-            )
-
-        else:
-            bot.send_message(chat_id=chat_id, text=f"You said: {text}")
-```
-
-A button either has a `callback_data` (Telegram sends it back to your bot when pressed) or a `url` (Telegram opens the link and tells your bot nothing).
-
-### Messages: photos and documents
-
-There is no separate handler for media. Photos, documents, voice messages, and the like arrive in the same `MessageHandler`, with `message.text` empty and the matching field filled in. Check which one is present inside `handle()`:
-
-```python
-# bot/handlers/message_handlers.py
-from django_telegram import MessageHandler, Update
 
 from bot.client import bot
 
@@ -447,28 +378,33 @@ class Messages(MessageHandler):
         chat_id = message.chat.id
 
         if message.photo:
-            # Telegram sends several sizes; the last one is the largest.
-            file_id = message.photo[-1].file_id
-            bot.send_message(chat_id=chat_id, text=f"Nice photo! file_id: {file_id}")
+            # The last size is the largest.
+            bot.send_message(chat_id=chat_id, text=f"Photo: {message.photo[-1].file_id}")
 
         elif message.document:
+            name = escape(message.document.file_name or "unnamed")
+            bot.send_message(chat_id=chat_id, text=f"Got your file: {name}")
+
+        elif message.text == "product 1":
             bot.send_message(
                 chat_id=chat_id,
-                text=f"Got your file: {message.document.file_name}",
+                text="Product 1",
+                reply_markup=InlineKeyboardMarkup(
+                    inline_keyboard=[
+                        [
+                            InlineKeyboardButton(text="Details", callback_data="details:1"),
+                            InlineKeyboardButton(text="Buy", callback_data="buy:1"),
+                        ],
+                        [InlineKeyboardButton(text="Website", url="https://example.com")],
+                    ],
+                ),
             )
 
-        elif message.voice:
-            bot.send_message(chat_id=chat_id, text="Got your voice message.")
-
-        else:
-            bot.send_message(chat_id=chat_id, text=f"You said: {message.text}")
+        elif message.text:
+            bot.send_message(chat_id=chat_id, text=f"You said: {escape(message.text)}")
 ```
 
-If your bot handles both text buttons and media, put all the branches in the same `handle()`, since there is one `MessageHandler` subclass.
-
-### Callback queries: alerts, toasts, and editing the message
-
-When the user presses an inline button, Telegram sends a callback query instead of a message:
+### Callback queries
 
 ```python
 # bot/handlers/callback_query_handlers.py
@@ -481,45 +417,42 @@ class Callbacks(CallbackQueryHandler):
 
     def handle(self, update: Update):
         query = update.callback_query
-        data = query.data
+        action, _, product_id = (query.data or "").partition(":")
 
-        if data == "pro1":
-            # Pop-up alert with an OK button
+        if action == "details":
             bot.answer_callback_query(
                 callback_query_id=query.id,
-                text="hi this is product 1",
+                text=f"Details of product {product_id}",
                 show_alert=True,
             )
 
-        elif data.startswith("buy:"):
-            product_id = data.split(":")[1]
+        elif action == "buy":
+            bot.answer_callback_query(callback_query_id=query.id, text="Added to cart")
 
-            # Small toast at the top of the screen
-            bot.answer_callback_query(
-                callback_query_id=query.id,
-                text=f"Product {product_id} added to your cart",
-            )
+            if query.message:  # None for buttons on inline messages
+                bot.edit_message_text(
+                    chat_id=query.message.chat.id,
+                    message_id=query.message.message_id,
+                    text=f"Product {product_id} is in your cart.",
+                )
 
-            # Replace the text of the message that held the button
-            bot.edit_message_text(
-                chat_id=query.message.chat.id,
-                message_id=query.message.message_id,
-                text=f"Product {product_id} is in your cart.",
-            )
+        else:
+            bot.answer_callback_query(callback_query_id=query.id)
 ```
 
-> [!IMPORTANT]
-> Always call `answer_callback_query` for every callback query, even with no text. It stops the loading spinner on the button.
-
-Putting data in `callback_data` (`"buy:1"`) is the usual way to tell buttons apart. Telegram limits it to 64 bytes.
+Answer every callback query, even without text, so the button stops loading. Telegram limits `callback_data` to 64 bytes.
 
 ### Inline queries
 
-When someone types `@yourbot something` in any chat, Telegram sends an inline query. Answer it with a list of results:
+Enable inline mode with `/setinline` in @BotFather first.
 
 ```python
 # bot/handlers/inline_query_handlers.py
 from django_telegram import InlineQueryHandler, Update
+from django_telegram.telegram_models import (
+    InlineQueryResultArticle,
+    InputTextMessageContent,
+)
 
 from bot.client import bot
 
@@ -528,133 +461,309 @@ class InlineQueries(InlineQueryHandler):
 
     def handle(self, update: Update):
         query = update.inline_query
+        text = query.query or "Hello"
 
         bot.answer_inline_query(
             inline_query_id=query.id,
             results=[
-                {
-                    "type": "article",
-                    "id": "1",
-                    "title": f"Search for {query.query}",
-                    "input_message_content": {"message_text": query.query},
-                },
+                InlineQueryResultArticle(
+                    id="1",
+                    title=f"Send: {text}",
+                    input_message_content=InputTextMessageContent(message_text=text),
+                ),
             ],
         )
 ```
 
-Inline mode must be enabled for your bot in [@BotFather](https://t.me/BotFather) (`/setinline`). Do not forget to import the file in `bot/__init__.py`.
+## Using the client
 
-## Slow handlers
-Telegram expects your webhook to answer quickly. If it does not get a `200` in time, it sends the same update again, and your bot may reply twice.
+The client works anywhere in your project: views, management commands, tasks or signals. Method names are the Bot API names in snake case (`sendMessage` becomes `send_message`).
 
-The rule is simple: **the view only receives the update, puts it in a queue, and returns `200` immediately.** The handlers run later in a worker. `Dispatcher` accepts a JSON string, so you can pass the raw request body straight to the task.
+### One shared instance
 
-The library does not depend on any task queue. Use whatever your project already has (Celery, Django tasks, RQ, ...). Here is an example with Celery.
+`Telegram` is a **singleton**. Every call returns the same object and re-initialises it, so `Telegram(token=...)` changes the token used by all existing references. Running several bots in one process is not supported.
+
+### Formatting and link previews
+
+`send_message` uses these defaults:
+
+- `parse_mode="html"`. Escape user input with `html.escape()`, or pass `parse_mode=None` for plain text.
+- Link previews are **disabled**.
 
 ```python
-# bot/views.py
-import json
+from django_telegram.telegram_models import LinkPreviewOptions
 
-from django.core.cache import cache
-from rest_framework.request import Request
-from rest_framework.response import Response
-from rest_framework.views import APIView
+from bot.client import bot
 
-from .tasks import process_update
-
-
-class TelegramWebhookView(APIView):
-    authentication_classes = []
-    permission_classes = []
-
-    def post(self, request: Request) -> Response:
-        body = request.body.decode()
-
-        try:
-            update_id = json.loads(body)["update_id"]
-        except (ValueError, KeyError):
-            return Response({"ok": True})  # malformed: answer 200 so it is not retried
-
-        # Telegram (and most queues) can deliver the same update more than once.
-        # cache.add is atomic: it returns False if the key already exists.
-        if not cache.add(f"telegram:update:{update_id}", 1, timeout=3600):
-            return Response({"ok": True})
-
-        process_update.delay(body)
-        return Response({"ok": True})
+bot.send_message(chat_id=123456, text="<b>Order #42</b> is on its way.")
+bot.send_message(chat_id=123456, text="2 < 3", parse_mode=None)
+bot.send_message(
+    chat_id=123456,
+    text="https://example.com",
+    link_preview_options=LinkPreviewOptions(is_disabled=False),
+)
 ```
+
+### Sending files
+
+A file argument accepts:
+
+| Value | Meaning |
+|---|---|
+| `str` | A `file_id` or an HTTP URL (**not** a local path) |
+| `bytes` | Uploaded content |
+| a file opened with `open(path, "rb")` | Uploaded content |
+
+Other file-like objects, such as `io.BytesIO` or Django's `UploadedFile`, are not accepted. Pass `.read()` and a `file_name` instead.
+
+```python
+from bot.client import bot
+
+with open("report.pdf", "rb") as file:
+    bot.send_document(chat_id=123456, document=file, caption="Monthly report")
+
+bot.send_document(chat_id=123456, document=b"hello", file_name="hello.txt")
+bot.send_photo(chat_id=123456, photo="https://example.com/cat.jpg")
+```
+
+### Downloading files
+
+```python
+import requests
+from django.conf import settings
+
+from bot.client import bot
+
+
+def download(file_id: str) -> bytes:
+    file = bot.get_file(file_id)
+    url = f"https://api.telegram.org/file/bot{settings.TELEGRAM['BOT_TOKEN']}/{file.file_path}"
+    response = requests.get(url, timeout=60)
+    response.raise_for_status()
+    return response.content
+```
+
+The URL and any error raised by `requests` contain your token, so do not log them.
+
+### Bot commands
+
+```python
+from django_telegram.telegram_models import BotCommand
+
+from bot.client import bot
+
+bot.set_my_commands(
+    [
+        BotCommand(command="start", description="Start the bot"),
+        BotCommand(command="products", description="List products"),
+    ]
+)
+```
+
+## Error handling
+
+Failed requests raise `TelegramAPIError`:
+
+```python
+from django_telegram.exceptions import TelegramAPIError
+
+from bot.client import bot
+
+try:
+    bot.send_message(chat_id=123456, text="Hello")
+except TelegramAPIError as error:
+    print(error.method)       # "sendMessage"
+    print(error.error_code)   # e.g. 403 or 429; 0 for network errors
+    print(error.description)
+```
+
+> [!WARNING]
+> For network errors, `description` can contain the request URL, **including your bot token**. Filter it before sending logs to a third-party service.
+
+The exception does not expose Telegram's `retry_after` value. On error `429`, retry later with a backoff.
+
+## Payments
+
+`pre_checkout_query` is not dispatched, and Telegram expects an answer within 10 seconds. Handle it before the dispatcher.
+
+Send an invoice in Telegram Stars:
+
+```python
+from django_telegram.telegram_models import LabeledPrice
+
+from bot.client import bot
+
+bot.send_invoice(
+    chat_id=123456,
+    title="Premium",
+    description="One month of premium",
+    payload="premium-1",
+    currency="XTR",
+    provider_token="",
+    prices=[LabeledPrice(label="Premium", amount=100)],
+)
+```
+
+Answer the checkout:
+
+```python
+# bot/updates.py
+from django_telegram import Dispatcher, Update
+
+from bot.client import bot
+
+
+def process(body: bytes | str) -> None:
+    update = Update.model_validate_json(body)
+    query = update.pre_checkout_query
+
+    if query:
+        ok = query.invoice_payload == "premium-1"
+        bot.answer_pre_checkout_query(
+            pre_checkout_query_id=query.id,
+            ok=ok,
+            error_message=None if ok else "This product is not available.",
+        )
+        return
+
+    Dispatcher(update).dispatch()
+```
+
+In your view, call `process(request.body)` in place of `Dispatcher(request.body).dispatch()`. A completed payment then arrives in your `MessageHandler` as `update.message.successful_payment`.
+
+## Background processing
+
+Handlers run inside the web request. If they are slow, Telegram may resend the update. In that case, queue the update and answer immediately. Any task queue works; this example uses Celery, which you install and configure yourself.
 
 ```python
 # bot/tasks.py
 from celery import shared_task
 from django_telegram import Dispatcher
 
-from .handlers import router
-
 
 @shared_task
 def process_update(body: str):
-    Dispatcher(body, router).dispatch()
+    Dispatcher(body).dispatch()
 ```
 
-Things to keep in mind:
-
-- **Always answer `200`**, even when something is wrong with the request body. Any `4xx` or `5xx` makes Telegram retry the same update.
-- **Deduplicate by `update_id`.** A cache key is enough for most bots. If a duplicate would be costly (payments, orders), use a database table with a unique constraint on `update_id` instead.
-- **Answer callback queries first.** Call `answer_callback_query` at the start of the handler, so the button stops spinning even if the rest of the work takes a while.
-- **Handle rate limits.** When Telegram answers `429`, `TelegramAPIError` carries the delay in `error.retry_after`. Retry the task after that many seconds instead of retrying immediately.
-- **Order is not guaranteed with several workers.** If two messages from the same user must be handled in order (for example the steps of a form), use a single worker or a per-chat lock.
-- **A plain thread is fine for tests only.** On a production server (gunicorn, uwsgi) a worker can be killed before the thread finishes.
-
-## Calling the API directly
-
-You do not need handlers to use the client. Anywhere in your Django project (a view, a management command, a Celery task, a signal), you can call the API and work with the typed response:
-
 ```python
-from bot.client import bot
+# bot/views.py
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 
-# Send a message and read the response
-message = bot.send_message(chat_id=123456, text="Your order has shipped.")
-print(message.message_id, message.chat.id, message.date)
+from .tasks import process_update
 
-# Send a message with formatting
-bot.send_message(
-    chat_id=123456,
-    text="<b>Order #42</b> is on its way.",
-    parse_mode="HTML",
-)
+
+@csrf_exempt
+@require_POST
+def webhook(request):
+    process_update.delay(request.body.decode())
+    return HttpResponse()
 ```
 
-Because the types are Pydantic models, you also get `message.model_dump()` and `message.model_dump_json()` for free.
+With several workers, processing order is not guaranteed. If you take payments, answer `pre_checkout_query` directly in the view rather than waiting for the queue.
 
-A common use is notifying users from your own code, for example when an order changes status:
+### Optional: skipping duplicate updates
+
+You can use this or leave it out; the bot works either way. Telegram may occasionally send the same update twice, for example when your response does not reach it. Without this check, that update is processed twice.
+
+**Without it:** use the view above.
+
+**With it:** remember each `update_id` in the cache (use a shared cache such as Redis):
 
 ```python
-# orders/signals.py
-from django.db.models.signals import post_save
-from django.dispatch import receiver
+# bot/views.py
+import json
 
-from bot.client import bot
-from .models import Order
+from django.core.cache import cache
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+from .tasks import process_update
 
 
-@receiver(post_save, sender=Order)
-def notify_customer(sender, instance, **kwargs):
-    if instance.status == "shipped":
-        bot.send_message(
-            chat_id=instance.customer.telegram_id,
-            text=f"Order #{instance.pk} has shipped.",
-        )
+@csrf_exempt
+@require_POST
+def webhook(request):
+    body = request.body.decode()
+    key = f"telegram:update:{json.loads(body)['update_id']}"
+
+    if cache.add(key, 1, timeout=3600):
+        try:
+            process_update.delay(body)
+        except Exception:
+            cache.delete(key)  # let Telegram deliver it again
+            raise
+
+    return HttpResponse()
+```
+
+If you also use the webhook secret token, keep its header check at the top of this view.
+
+## Query logger
+
+A development tool that prints a report to the terminal (stderr) with the number of database queries, possible N+1 patterns, duplicates, slow queries and the project lines that ran them.
+
+```python
+TELEGRAM = {
+    # ...
+    "QUERY_LOGGER": DEBUG,
+}
+```
+
+When enabled, every dispatched update that has a handler base class is reported.
+
+Instead of `True`, you can pass a dictionary:
+
+| Option | Default | Description |
+|---|---|---|
+| `ENABLED` | `True` | Turns the logger on or off |
+| `SIMILAR_THRESHOLD` | `2` | Repetitions of the same query shape reported as possible N+1 |
+| `SLOW_MS` | `100` | Duration from which a query is slow |
+| `MAX_STACK` | `3` | Project stack frames shown per query |
+| `MAX_ROWS` | `10` | Rows per table |
+| `FULL_SQL` | `False` | Show full column lists |
+| `IGNORE` | `('"django_session"',)` | Skip queries containing any of these strings |
+
+To inspect any block of code:
+
+```python
+from django_telegram.query_logger import inspect_queries
+
+with inspect_queries("nightly sync"):
+    sync_products()  # your function
+```
+
+It does nothing unless `QUERY_LOGGER` is enabled.
+
+To inspect ordinary HTTP requests too:
+
+```python
+MIDDLEWARE = [
+    # ...
+    "django_telegram.query_logger.QueryLoggerMiddleware",
+]
 ```
 
 ## Configuration reference
 
-All settings live in the `TELEGRAM` dictionary in your Django settings.
+All keys live in the `TELEGRAM` dictionary.
 
 | Key | Required | Default | Description |
 |---|---|---|---|
-| `BOT_TOKEN` | Yes | n/a | Bot token from [@BotFather](https://t.me/BotFather). |
-| `TM_WEBHOOK_URL` | Yes | n/a | Base URL of the Telegram Bot API (`https://api.telegram.org` or your own local Bot API server). |
-| `PROXY_SOCKS` | No | `""` | SOCKS proxy for outgoing requests, e.g. `127.0.0.1:1080`. |
+| `BOT_TOKEN` | Yes | n/a | Token from @BotFather |
+| `TM_WEBHOOK_URL` | Yes | n/a | Bot API base URL: `https://api.telegram.org` or your local Bot API server |
+| `PROXY_SOCKS` | No | `""` | SOCKS5 proxy as `host:port`; needs `requests[socks]` |
+| `QUERY_LOGGER` | No | `False` | `True`, `False` or a dictionary of [options](#query-logger) |
 
-Settings are read when the client is created, not when Django starts, and `override_settings` works as usual in your tests.
+A missing required key raises `ImproperlyConfigured`.
+
+## Known limitations
+
+- No `set_webhook`, `delete_webhook`, `get_webhook_info` or `get_updates` methods. Long polling is not supported.
+- `send_media_group` raises a validation error when parsing Telegram's list response, even though the album has been sent. It also cannot upload new files.
+- `Telegram` is a singleton, so one bot per process.
+- Several update types are not dispatched (see [How dispatching works](#how-dispatching-works)).
+- `TelegramAPIError` has no `retry_after`.
