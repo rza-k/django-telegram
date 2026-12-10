@@ -1,0 +1,1592 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A typed Telegram Bot API client for Django">
+      
+      
+      
+        <link rel="canonical" href="https://rza-k.github.io/django-telegram/methods/">
+      
+      
+        <link rel="prev" href="../query-logger/">
+      
+      
+        <link rel="next" href="../limitations/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Client methods - django-telegram-bot-api</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#client-methods" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="django-telegram-bot-api" class="md-header__button md-logo" aria-label="django-telegram-bot-api" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m2 21 21-9L2 3v7l15 2-15 2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            django-telegram-bot-api
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Client methods
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/rza-k/django-telegram" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rza-k/django-telegram
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="django-telegram-bot-api" class="md-nav__button md-logo" aria-label="django-telegram-bot-api" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m2 21 21-9L2 3v7l15 2-15 2z"/></svg>
+
+    </a>
+    django-telegram-bot-api
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/rza-k/django-telegram" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rza-k/django-telegram
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webhook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Webhook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dispatching/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dispatching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../handler-examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handler examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the client
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../errors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error handling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../payments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Payments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../query-logger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query logger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client methods
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client methods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#bot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sending-and-copying" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sending and copying
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chat-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chat management
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#forum-topics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forum topics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#queries-boosts-and-managed-bots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Queries, boosts and managed bots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bot-profile-and-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bot profile and commands
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gifts-and-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gifts and verification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#business-accounts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Business accounts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stories
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#web-apps-and-prepared-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web apps and prepared messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#editing-and-deleting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing and deleting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stickers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stickers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rich-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rich messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inline-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inline mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#payments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Payments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passport
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#games" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Games
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../limitations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Known limitations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#bot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sending-and-copying" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sending and copying
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chat-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chat management
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#forum-topics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forum topics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#queries-boosts-and-managed-bots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Queries, boosts and managed bots
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bot-profile-and-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bot profile and commands
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gifts-and-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gifts and verification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#business-accounts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Business accounts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stories" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stories
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#web-apps-and-prepared-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web apps and prepared messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#editing-and-deleting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editing and deleting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stickers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stickers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rich-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rich messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inline-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inline mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#payments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Payments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#passport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passport
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#games" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Games
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="client-methods">Client methods<a class="headerlink" href="#client-methods" title="Permanent link">&para;</a></h1>
+<p>All public methods of <code>Telegram</code>. For parameters, use your editor's
+autocompletion or the <a href="https://core.telegram.org/bots/api">official Bot API</a>.</p>
+<p><code>close()</code> closes the underlying HTTP session.</p>
+<h2 id="bot">Bot<a class="headerlink" href="#bot" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>get_me</code></li>
+</ul>
+<h2 id="sending-and-copying">Sending and copying<a class="headerlink" href="#sending-and-copying" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>send_message</code></li>
+<li><code>forward_message</code></li>
+<li><code>forward_messages</code></li>
+<li><code>copy_message</code></li>
+<li><code>copy_messages</code></li>
+<li><code>send_photo</code></li>
+<li><code>send_live_photo</code></li>
+<li><code>send_audio</code></li>
+<li><code>send_document</code></li>
+<li><code>send_video</code></li>
+<li><code>send_animation</code></li>
+<li><code>send_voice</code></li>
+<li><code>send_video_note</code></li>
+<li><code>send_widget</code></li>
+<li><code>send_shared_widget</code></li>
+<li><code>send_paid_media</code></li>
+<li><code>send_media_group</code></li>
+<li><code>send_location</code></li>
+<li><code>send_venue</code></li>
+<li><code>send_contact</code></li>
+<li><code>send_poll</code></li>
+<li><code>send_checklist</code></li>
+<li><code>send_dice</code></li>
+<li><code>send_message_draft</code></li>
+<li><code>send_chat_action</code></li>
+<li><code>set_message_reaction</code></li>
+</ul>
+<h2 id="users-and-files">Users and files<a class="headerlink" href="#users-and-files" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>get_user_profile_photos</code></li>
+<li><code>get_user_profile_audios</code></li>
+<li><code>set_user_emoji_status</code></li>
+<li><code>get_file</code></li>
+</ul>
+<h2 id="chat-management">Chat management<a class="headerlink" href="#chat-management" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>ban_chat_member</code></li>
+<li><code>unban_chat_member</code></li>
+<li><code>restrict_chat_member</code></li>
+<li><code>promote_chat_member</code></li>
+<li><code>set_chat_administrator_custom_title</code></li>
+<li><code>set_chat_member_tag</code></li>
+<li><code>ban_chat_sender_chat</code></li>
+<li><code>unban_chat_sender_chat</code></li>
+<li><code>set_chat_permissions</code></li>
+<li><code>export_chat_invite_link</code></li>
+<li><code>create_chat_invite_link</code></li>
+<li><code>edit_chat_invite_link</code></li>
+<li><code>create_chat_subscription_invite_link</code></li>
+<li><code>edit_chat_subscription_invite_link</code></li>
+<li><code>revoke_chat_invite_link</code></li>
+<li><code>approve_chat_join_request</code></li>
+<li><code>decline_chat_join_request</code></li>
+<li><code>answer_chat_join_request_query</code></li>
+<li><code>send_chat_join_request_web_app</code></li>
+<li><code>set_chat_photo</code></li>
+<li><code>delete_chat_photo</code></li>
+<li><code>set_chat_title</code></li>
+<li><code>set_chat_description</code></li>
+<li><code>pin_chat_message</code></li>
+<li><code>unpin_chat_message</code></li>
+<li><code>unpin_all_chat_messages</code></li>
+<li><code>leave_chat</code></li>
+<li><code>get_chat</code></li>
+<li><code>get_chat_administrators</code></li>
+<li><code>get_chat_member_count</code></li>
+<li><code>get_chat_member</code></li>
+<li><code>get_chat_share_theme_backdrops</code></li>
+<li><code>get_user_personal_chat_messages</code></li>
+<li><code>set_chat_sticker_set</code></li>
+<li><code>delete_chat_sticker_set</code></li>
+</ul>
+<h2 id="forum-topics">Forum topics<a class="headerlink" href="#forum-topics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>get_forum_topic_icon_stickers</code></li>
+<li><code>create_forum_topic</code></li>
+<li><code>edit_forum_topic</code></li>
+<li><code>close_forum_topic</code></li>
+<li><code>reopen_forum_topic</code></li>
+<li><code>delete_forum_topic</code></li>
+<li><code>unpin_all_forum_topic_messages</code></li>
+<li><code>edit_general_forum_topic</code></li>
+<li><code>close_general_forum_topic</code></li>
+<li><code>reopen_general_forum_topic</code></li>
+<li><code>hide_general_forum_topic</code></li>
+<li><code>unhide_general_forum_topic</code></li>
+<li><code>unpin_all_general_forum_topic_messages</code></li>
+</ul>
+<h2 id="queries-boosts-and-managed-bots">Queries, boosts and managed bots<a class="headerlink" href="#queries-boosts-and-managed-bots" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>answer_callback_query</code></li>
+<li><code>answer_widget_query</code></li>
+<li><code>answer_guest_query</code></li>
+<li><code>get_user_chat_boosts</code></li>
+<li><code>get_business_connection</code></li>
+<li><code>get_managed_bot_token</code></li>
+<li><code>replace_managed_bot_token</code></li>
+<li><code>get_managed_bot_access_settings</code></li>
+<li><code>set_managed_bot_access_settings</code></li>
+</ul>
+<h2 id="bot-profile-and-commands">Bot profile and commands<a class="headerlink" href="#bot-profile-and-commands" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>set_my_commands</code></li>
+<li><code>delete_my_commands</code></li>
+<li><code>get_my_commands</code></li>
+<li><code>set_my_name</code></li>
+<li><code>get_my_name</code></li>
+<li><code>set_my_description</code></li>
+<li><code>get_my_description</code></li>
+<li><code>set_my_short_description</code></li>
+<li><code>get_my_short_description</code></li>
+<li><code>set_my_profile_photo</code></li>
+<li><code>remove_my_profile_photo</code></li>
+<li><code>set_chat_menu_button</code></li>
+<li><code>get_chat_menu_button</code></li>
+<li><code>set_my_default_administrator_rights</code></li>
+<li><code>get_my_default_administrator_rights</code></li>
+</ul>
+<h2 id="gifts-and-verification">Gifts and verification<a class="headerlink" href="#gifts-and-verification" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>get_available_gifts</code></li>
+<li><code>send_gift</code></li>
+<li><code>gift_premium_subscription</code></li>
+<li><code>verify_user</code></li>
+<li><code>verify_chat</code></li>
+<li><code>remove_user_verification</code></li>
+<li><code>remove_chat_verification</code></li>
+</ul>
+<h2 id="business-accounts">Business accounts<a class="headerlink" href="#business-accounts" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>read_business_message</code></li>
+<li><code>delete_business_messages</code></li>
+<li><code>set_business_account_name</code></li>
+<li><code>set_business_account_username</code></li>
+<li><code>set_business_account_bio</code></li>
+<li><code>set_business_account_profile_photo</code></li>
+<li><code>remove_business_account_profile_photo</code></li>
+<li><code>set_business_account_gift_settings</code></li>
+<li><code>get_business_account_star_balance</code></li>
+<li><code>transfer_business_account_stars</code></li>
+<li><code>get_business_account_gifts</code></li>
+<li><code>get_user_gift</code></li>
+<li><code>get_chat_gift</code></li>
+<li><code>get_unique_gift</code></li>
+<li><code>convert_gift_to_stars</code></li>
+<li><code>upgrade_gift</code></li>
+<li><code>transfer_gift</code></li>
+<li><code>delete_business_account_Gift</code></li>
+</ul>
+<h2 id="stories">Stories<a class="headerlink" href="#stories" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>post_story</code></li>
+<li><code>repost_story</code></li>
+<li><code>edit_story</code></li>
+<li><code>delete_story</code></li>
+</ul>
+<h2 id="web-apps-and-prepared-messages">Web apps and prepared messages<a class="headerlink" href="#web-apps-and-prepared-messages" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>answer_web_app_query</code></li>
+<li><code>save_prepared_inline_message</code></li>
+<li><code>save_prepared_keyboard_button</code></li>
+</ul>
+<h2 id="editing-and-deleting">Editing and deleting<a class="headerlink" href="#editing-and-deleting" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>edit_message_text</code></li>
+<li><code>edit_message_caption</code></li>
+<li><code>edit_message_media</code></li>
+<li><code>edit_message_live_location</code></li>
+<li><code>stop_message_live_location</code></li>
+<li><code>edit_message_checklist</code></li>
+<li><code>edit_message_widgetData</code></li>
+<li><code>edit_shared_widget_data</code></li>
+<li><code>edit_message_reply_markup</code></li>
+<li><code>stop_poll</code></li>
+<li><code>edit_ephemeral_message_text</code></li>
+<li><code>edit_ephemeral_message_media</code></li>
+<li><code>edit_ephemeral_message_caption</code></li>
+<li><code>edit_ephemeral_message_reply_markup</code></li>
+<li><code>approve_suggested_post</code></li>
+<li><code>decline_suggested_post</code></li>
+<li><code>delete_message</code></li>
+<li><code>delete_messages</code></li>
+<li><code>delete_ephemeral_message</code></li>
+<li><code>delete_message_reaction</code></li>
+<li><code>delete_message_reactions</code></li>
+</ul>
+<h2 id="stickers">Stickers<a class="headerlink" href="#stickers" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>send_sticker</code></li>
+<li><code>get_sticker_set</code></li>
+<li><code>get_custom_emoji_stickers</code></li>
+<li><code>upload_sticker_file</code></li>
+<li><code>create_new_sticker_set</code></li>
+<li><code>add_sticker_to_set</code></li>
+<li><code>set_sticker_position_in_set</code></li>
+<li><code>delete_sticker_from_set</code></li>
+<li><code>replace_sticker_in_set</code></li>
+<li><code>set_sticker_emoji_list</code></li>
+<li><code>set_sticker_keywords</code></li>
+<li><code>set_sticker_mask_position</code></li>
+<li><code>set_sticker_set_title</code></li>
+<li><code>set_sticker_set_thumbnail</code></li>
+<li><code>set_custom_emoji_sticker_set_thumbnail</code></li>
+<li><code>delete_sticker_set</code></li>
+</ul>
+<h2 id="rich-messages">Rich messages<a class="headerlink" href="#rich-messages" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>send_rich_message</code></li>
+<li><code>send_rich_message_draft</code></li>
+</ul>
+<h2 id="inline-mode">Inline mode<a class="headerlink" href="#inline-mode" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>answer_inline_query</code></li>
+</ul>
+<h2 id="payments">Payments<a class="headerlink" href="#payments" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>send_invoice</code></li>
+<li><code>create_invoice_link</code></li>
+<li><code>answer_shipping_query</code></li>
+<li><code>answer_pre_checkout_query</code></li>
+<li><code>get_my_star_balance</code></li>
+<li><code>get_star_transactions</code></li>
+<li><code>refund_star_payment</code></li>
+<li><code>edit_user_star_subscription</code></li>
+</ul>
+<h2 id="passport">Passport<a class="headerlink" href="#passport" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>set_passport_data_errors</code></li>
+</ul>
+<h2 id="games">Games<a class="headerlink" href="#games" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>send_game</code></li>
+<li><code>set_game_score</code></li>
+<li><code>get_game_high_scores</code></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy", "content.tabs.link", "navigation.sections"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
