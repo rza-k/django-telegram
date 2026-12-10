@@ -24,7 +24,7 @@ print(me.username)
 - Link previews are **disabled**.
 
 ```python
-from django_telegram.telegram_models import LinkPreviewOptions
+from django_telegram.types import LinkPreviewOptions
 
 from bot.client import bot
 
@@ -44,7 +44,7 @@ Captions of media methods also default to HTML.
 Telegram types live in `django_telegram.telegram_models`:
 
 ```python
-from django_telegram.telegram_models import InlineKeyboardButton, InlineKeyboardMarkup
+from django_telegram.types import InlineKeyboardButton, InlineKeyboardMarkup
 ```
 
 See [Handler examples](handler-examples.md) for reply and inline keyboards.
@@ -101,7 +101,7 @@ def download(file_id: str) -> bytes:
 Set the command menu once, for example from a management command:
 
 ```python
-from django_telegram.telegram_models import BotCommand
+from django_telegram.types import BotCommand
 
 from bot.client import bot
 

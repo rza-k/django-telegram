@@ -59,7 +59,7 @@ The dispatcher sends every command to your command handlers. You can inspect the
 from html import escape
 
 from django_telegram import CommandHandler, Update
-from django_telegram.telegram_models import (
+from django_telegram.types import (
     KeyboardButton,
     ReplyKeyboardMarkup,
 )
@@ -149,7 +149,7 @@ It can receive regular text messages as well as media such as photos and documen
 from html import escape
 
 from django_telegram import MessageHandler, Update
-from django_telegram.telegram_models import (
+from django_telegram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
 )
@@ -329,7 +329,7 @@ Then create an inline query handler:
 # bot/handlers/inline_query_handlers.py
 
 from django_telegram import InlineQueryHandler, Update
-from django_telegram.telegram_models import (
+from django_telegram.types import (
     InlineQueryResultArticle,
     InputTextMessageContent,
 )

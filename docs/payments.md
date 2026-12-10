@@ -9,7 +9,7 @@ This example uses Telegram Stars (`XTR`). `provider_token` must be empty and
 `prices` must contain exactly one item.
 
 ```python
-from django_telegram.telegram_models import LabeledPrice
+from django_telegram.types import LabeledPrice
 
 from bot.client import bot
 
