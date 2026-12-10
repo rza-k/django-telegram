@@ -1,13 +1,9 @@
+# Handler examples
 
-# Handler Examples
-
-This guide contains practical examples of working with the different handler types provided by `django-telegram-bot-api`.
-
-Each example demonstrates a specific feature and can be adapted to your own project.
+Practical examples for each handler type. Each one can be adapted to your own
+project.
 
 ## Project structure
-
-The examples use the following project structure:
 
 ```text
 bot/
@@ -21,32 +17,15 @@ bot/
     └── inline_query_handlers.py
 ```
 
-## Shared Telegram client
-
-Create a shared Telegram client that can be imported by all your handlers:
-
-```python
-# bot/client.py
-
-from django_telegram import Telegram
-
-bot = Telegram()
-```
-
-This instance automatically uses the configuration defined in your Django settings.
-
-!!! note
-    `Telegram` uses a singleton instance. Avoid creating multiple instances with different tokens in the same process.
+All examples use the shared client from
+[`bot/client.py`](configuration.md#create-the-client).
 
 ## Registering handler modules
 
-Every module containing handler classes must be imported when Django initializes the application.
-
-Register all your handler modules inside `AppConfig.ready()`:
+Add every new module to `ready()`:
 
 ```python
 # bot/apps.py
-
 from django.apps import AppConfig
 
 
@@ -54,15 +33,17 @@ class BotConfig(AppConfig):
     name = "bot"
 
     def ready(self):
-        from .handlers import (
+        from .handlers import (  # noqa: F401
             callback_query_handlers,
             command_handlers,
             inline_query_handlers,
             message_handlers,
-        )  # noqa: F401
+        )
 ```
 
-Whenever you create a new handler module, add it to this import list.
+!!! note
+    `command_handlers.py` below **replaces** the one from
+    [Quick start](quickstart.md). If you keep both classes, both run.
 
 ---
 
@@ -401,5 +382,93 @@ The following table shows which handler to use for each interaction:
 | Sends a photo or document | `MessageHandler` | Media processing |
 | Presses an inline button | `CallbackQueryHandler` | Button interactions |
 | Uses inline mode | `InlineQueryHandler` | Inline results |
+| Picks an inline result | `ChosenInlineResultHandler` | Usage tracking |
+| Edits a message | `EditedMessageHandler` | Syncing edits |
+| Posts in a channel | `ChannelPostHandler` | Channel automation |
+| Confirms a payment | `PreCheckoutQueryHandler` | [Payments](payments.md) |
 
-For more information about handler discovery, execution order and dispatcher behavior, see [How Dispatching Works](dispatching.md).
+## Chosen inline results
+
+To learn which result a user picked, first enable `/setinlinefeedback` in
+[@BotFather](https://t.me/BotFather). Then add the module to `ready()`.
+
+```python
+# bot/handlers/chosen_inline_result_handlers.py
+import logging
+
+from django_telegram import ChosenInlineResultHandler, Update
+
+logger = logging.getLogger(__name__)
+
+
+class ChosenResults(ChosenInlineResultHandler):
+
+    def handle(self, update: Update):
+        chosen = update.chosen_inline_result
+        logger.info("Result %s chosen for query %r", chosen.result_id, chosen.query)
+```
+
+## Other update types
+
+Every other type works the same way: inherit from its base class, read the field
+with the same name, and import the module in `ready()`. See the
+[routing table](dispatching.md#routing-table).
+
+```python
+# bot/handlers/chat_member_handlers.py
+import logging
+
+from django_telegram import MyChatMemberHandler, Update
+
+logger = logging.getLogger(__name__)
+
+
+class BotMembership(MyChatMemberHandler):
+
+    def handle(self, update: Update):
+        change = update.my_chat_member
+        logger.info("Bot is now %s in chat %s", change.new_chat_member.status, change.chat.id)
+```
+
+## Edited messages
+
+Runs when a user edits a message the bot can see. Add the module to `ready()`.
+
+```python
+# bot/handlers/edited_message_handlers.py
+import logging
+
+from django_telegram import EditedMessageHandler, Update
+
+logger = logging.getLogger(__name__)
+
+
+class EditedMessages(EditedMessageHandler):
+
+    def handle(self, update: Update):
+        message = update.edited_message
+        logger.info("Message %s in chat %s was edited", message.message_id, message.chat.id)
+```
+
+## Channel posts
+
+Runs for new posts in channels where the bot is an administrator. Add the module
+to `ready()`.
+
+```python
+# bot/handlers/channel_post_handlers.py
+import logging
+
+from django_telegram import ChannelPostHandler, Update
+
+logger = logging.getLogger(__name__)
+
+
+class ChannelPosts(ChannelPostHandler):
+
+    def handle(self, update: Update):
+        post = update.channel_post
+        logger.info("New post %s in %s", post.message_id, post.chat.title)
+```
+
+See [Dispatching](dispatching.md) for discovery and execution order.

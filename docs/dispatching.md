@@ -1,17 +1,7 @@
-# How Dispatching Works
+# Dispatching
 
-The dispatcher is responsible for routing incoming Telegram updates to the
-appropriate handler classes.
-
-Instead of checking every update type manually in your webhook view, you can
-define separate handler classes for commands, messages, callback queries, and
-inline queries. The dispatcher identifies the update type and executes the
-matching handlers automatically.
-
-## Basic usage
-
-The dispatcher accepts an `Update` object, a Python dictionary, or a JSON
-string or `bytes` value.
+The dispatcher routes each incoming update to your handler classes, so you do
+not check update types in your view.
 
 ```python
 from django_telegram import Dispatcher
@@ -19,92 +9,122 @@ from django_telegram import Dispatcher
 Dispatcher(request.body).dispatch()
 ```
 
-You can also create an `Update` instance manually:
+It accepts an `Update`, a `dict`, or a JSON `str` / `bytes`:
 
 ```python
 from django_telegram import Dispatcher, Update
 
 update = Update.model_validate(data)
-
 Dispatcher(update).dispatch()
 ```
 
-## Handler types
+Data that is not a valid update raises a Pydantic `ValidationError`.
 
-Each handler inherits from a specific base class. The dispatcher determines
-which handler classes to execute based on the incoming update type.
+## Routing table
 
-| Incoming update | Base class | Description |
+Every update type of the package's `Update` model has its own base class. All of
+them are imported from `django_telegram`.
+
+### New messages
+
+| Incoming update | Base class |
+|---|---|
+| `message` whose text starts with `/` | `CommandHandler` |
+| Any other `message` (text, photo, document, voice, ...) | `MessageHandler` |
+
+### Edited messages and channel posts
+
+| Update field | Base class | When |
 |---|---|---|
-| Message starting with `/` | `CommandHandler` | Commands such as `/start` and `/help`. |
-| Other messages | `MessageHandler` | Text messages, photos, documents, voice messages, and other message types. |
-| Callback query | `CallbackQueryHandler` | Inline keyboard button presses. |
-| Inline query | `InlineQueryHandler` | Queries sent through inline mode. |
-| Chosen inline result | `ChosenInlineResultHandler` | Results selected by users in inline mode. |
+| `edited_message` | `EditedMessageHandler` | A message was edited |
+| `channel_post` | `ChannelPostHandler` | New channel post |
+| `edited_channel_post` | `EditedChannelPostHandler` | A channel post was edited |
+| `guest_message` | `GuestMessageHandler` | New guest message |
+| `stopped_message_generation` | `StoppedMessageGenerationHandler` | Message generation was stopped |
 
-Updates that do not match these categories, such as `edited_message`,
-`channel_post`, and `pre_checkout_query`, are ignored by the dispatcher.
+### Buttons, inline mode and widgets
 
-!!! important
-    `pre_checkout_query` is not dispatched. Telegram requires these queries
-    to be answered within 10 seconds, so they must be handled separately.
-    See the [Payments](payments.md) guide.
+| Update field | Base class | When |
+|---|---|---|
+| `callback_query` | `CallbackQueryHandler` | Inline button pressed |
+| `inline_query` | `InlineQueryHandler` | Inline query |
+| `chosen_inline_result` | `ChosenInlineResultHandler` | Inline result picked |
+| `widget_query` | `WidgetQueryHandler` | Widget query |
+| `shared_widget_query` | `SharedWidgetQueryHandler` | Shared widget query |
 
-## How handlers are selected
+### Payments
 
-The dispatcher selects handlers by update type. It does not match individual
-command names or inspect message contents to choose a specific handler.
+| Update field | Base class | When |
+|---|---|---|
+| `shipping_query` | `ShippingQueryHandler` | Shipping options requested |
+| `pre_checkout_query` | `PreCheckoutQueryHandler` | Checkout confirmation |
+| `purchased_paid_media` | `PurchasedPaidMediaHandler` | Paid media purchased |
+| `subscription` | `SubscriptionHandler` | Bot subscription changed |
 
-For example, every message whose text starts with `/` is passed to the
-discovered `CommandHandler` subclasses. You are responsible for checking the
-command inside the `handle()` method:
+### Business accounts
 
-```python
-from django_telegram import CommandHandler, Update
+| Update field | Base class | When |
+|---|---|---|
+| `business_connection` | `BusinessConnectionHandler` | Business connection changed |
+| `business_message` | `BusinessMessageHandler` | New business message |
+| `edited_business_message` | `EditedBusinessMessageHandler` | A business message was edited |
+| `deleted_business_messages` | `DeletedBusinessMessagesHandler` | Business messages deleted |
 
+### Chats, members and reactions
 
-class Commands(CommandHandler):
+| Update field | Base class | When |
+|---|---|---|
+| `my_chat_member` | `MyChatMemberHandler` | The bot's own member status changed |
+| `chat_member` | `ChatMemberHandler` | A member's status changed |
+| `chat_join_request` | `ChatJoinRequestHandler` | Request to join a chat |
+| `chat_boost` | `ChatBoostHandler` | Chat boost added or changed |
+| `removed_chat_boost` | `RemovedChatBoostHandler` | Chat boost removed |
+| `message_reaction` | `MessageReactionHandler` | A user changed a reaction |
+| `message_reaction_count` | `MessageReactionCountHandler` | Anonymous reaction counts changed |
 
-    def handle(self, update: Update):
-        text = update.message.text
+### Polls and managed bots
 
-        if text.startswith("/start"):
-            print("Start command")
+| Update field | Base class | When |
+|---|---|---|
+| `poll` | `PollHandler` | Poll state changed |
+| `poll_answer` | `PollAnswerHandler` | A user changed a poll answer |
+| `managed_bot` | `ManagedBotHandler` | Managed bot update |
 
-        elif text.startswith("/help"):
-            print("Help command")
-```
+The update object is available under the field's name, for example
+`update.poll_answer` in a `PollAnswerHandler`.
 
-Similarly, regular messages are passed to `MessageHandler` subclasses. You
-can inspect the message content inside `handle()` and decide how to respond.
+A photo whose **caption** starts with `/` is not a command: only `message.text`
+is checked. Edited messages, channel posts and business messages that start with
+`/` are not commands either: they go to their own handlers.
+
+If you have no class for an update type, nothing runs for it.
+
+## Updates Telegram does not send by default
+
+Telegram only delivers `chat_member`, `message_reaction` and
+`message_reaction_count` if you ask for them in `allowed_updates`, see
+[Webhook](webhook.md#choose-which-updates-you-receive).
+
+## Rules
+
+- **No command matching.** Every command reaches your `CommandHandler`, and you
+  branch inside `handle()`.
+- **All direct subclasses run**, in the order they were defined (across
+  modules, the import order). One class per base class is the simplest setup.
+- **Only direct subclasses are found**, see below.
+- **A new instance per update.** Keep user state in the database or cache, not
+  on `self`.
+- **An exception stops the chain.** Handlers after the failing one do not run.
+- **Synchronous.** Handlers run one after another in the process that calls
+  `dispatch()`: the web process, or the worker with Celery.
 
 ## Handler discovery
 
-The dispatcher discovers handler classes by inspecting the direct subclasses
-of its supported base handler classes.
-
-A handler class must be imported before the dispatcher can discover it.
-Defining a class in a Python file does not automatically make that class
-available to the dispatcher.
-
-For example:
-
-```python
-from django_telegram import CommandHandler, Update
-
-
-class Commands(CommandHandler):
-
-    def handle(self, update: Update):
-        print("Command received")
-```
-
-The recommended approach is to import every module containing handlers from
-your Django application's `AppConfig.ready()` method:
+Defining a class in a file is not enough: the module must be imported. Do that
+in `AppConfig.ready()`:
 
 ```python
 # bot/apps.py
-
 from django.apps import AppConfig
 
 
@@ -112,37 +132,18 @@ class BotConfig(AppConfig):
     name = "bot"
 
     def ready(self):
-        from .handlers import (
-            command_handlers,
-            message_handlers,
+        from .handlers import (  # noqa: F401
             callback_query_handlers,
-        )  # noqa: F401
+            command_handlers,
+            inline_query_handlers,
+            message_handlers,
+            # channel_post_handlers, edited_message_handlers, ...
+        )
 ```
 
-This ensures that the handler modules are imported when Django initializes
-the application.
+Import only the modules you have created.
 
-!!! warning
-    If a handler module is not imported, its classes will not be discovered.
-    The dispatcher does not raise an error for missing handler modules, so
-    updates that should have been handled by those classes may be ignored.
-
-## Execution order
-
-The dispatcher follows these rules when executing handlers:
-
-1. All matching direct subclasses of the relevant base handler class are
-   executed.
-2. Matching handlers run in the order their classes were defined.
-3. Only direct subclasses are discovered. Subclasses inherited through
-   another handler class are not automatically discovered.
-4. A new handler instance is created for every update.
-5. If a handler raises an exception, subsequent handlers for that update
-   will not run.
-
-### Direct subclasses only
-
-Consider the following example:
+## Direct subclasses only
 
 ```python
 from django_telegram import CommandHandler
@@ -153,23 +154,17 @@ class BaseCommands(CommandHandler):
 
 
 class StartCommand(BaseCommands):
-    pass
+    def handle(self, update):
+        ...
 ```
 
-`BaseCommands` is a direct subclass of `CommandHandler`, but `StartCommand`
-is not.
+The dispatcher finds `BaseCommands`, not `StartCommand`. Here `BaseCommands`
+has no `handle()`, so every command raises `NotImplementedError`. Inherit each
+handler directly from a package base class.
 
-Therefore, the dispatcher discovers `BaseCommands`, not `StartCommand`.
+## State
 
-If you want multiple handler classes to be discovered independently, inherit
-each one directly from the appropriate handler base class.
-
-## Handler instances and state
-
-The dispatcher creates a new handler instance for each incoming update.
-Instance attributes are therefore not persistent between updates.
-
-Avoid using `self` to store user sessions or other long-lived state:
+This counter is always `1`, because each update gets a new instance:
 
 ```python
 class Commands(CommandHandler):
@@ -178,37 +173,6 @@ class Commands(CommandHandler):
         self.counter = getattr(self, "counter", 0) + 1
 ```
 
-The counter will not persist across updates because each update gets a new
-handler instance.
+## Next step
 
-Use Django's database, cache, or another persistent storage mechanism for
-user state.
-
-## Synchronous execution
-
-Handlers execute synchronously inside the process that calls `dispatch()`.
-
-The dispatcher runs the matching handlers one after another and waits for each
-handler to finish before continuing. If a handler performs slow operations,
-such as downloading large files or calling external APIs, processing the
-update may take longer.
-
-When dispatching directly inside a Django webhook view, this work also keeps
-the webhook request open. For bots that receive a high volume of updates, or
-when handlers perform time-consuming work, you can enqueue updates and call
-the dispatcher from a background worker such as Celery.
-
-See [Background Processing](background-processing.md) for an example.
-
-## Summary
-
-The dispatching process can be summarized as follows:
-
-1. Telegram sends an update to your webhook.
-2. Your webhook passes the request body to `Dispatcher`.
-3. The dispatcher identifies the update type.
-4. The dispatcher finds the matching, imported handler classes.
-5. A new instance of each matching handler is created.
-6. Each handler's `handle()` method is executed.
-
-For practical implementations, see [Handler Examples](handlers.md).
+[Handler examples](handler-examples.md).

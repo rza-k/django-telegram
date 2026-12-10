@@ -1,1 +1,60 @@
-site_name: django-telegram-bot-api Docs
+site_name: django-telegram-bot-api
+site_description: A typed Telegram Bot API client for Django
+site_url: https://rza-k.github.io/django-telegram/
+repo_url: https://github.com/rza-k/django-telegram
+repo_name: rza-k/django-telegram
+
+theme:
+  name: material
+  icon:
+    logo: material/send
+  features:
+    - content.code.copy
+    - content.tabs.link
+    - navigation.sections
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Quick start: quickstart.md
+      - Installation: installation.md
+      - Configuration: configuration.md
+      - Webhook: webhook.md
+  - Guides:
+      - Dispatching: dispatching.md
+      - Handler examples: handler-examples.md
+      - Using the client: client.md
+      - Error handling: errors.md
+      - Payments: payments.md
+      - Query logger: query-logger.md
+  - Reference:
+      - Client methods: methods.md
+      - Known limitations: limitations.md
