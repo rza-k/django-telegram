@@ -1,12 +1,70 @@
 from .conf import conf
 from .handlers import (
+    BusinessConnectionHandler,
+    BusinessMessageHandler,
     CallbackQueryHandler,
+    ChannelPostHandler,
+    ChatBoostHandler,
+    ChatJoinRequestHandler,
+    ChatMemberHandler,
     ChosenInlineResultHandler,
     CommandHandler,
+    DeletedBusinessMessagesHandler,
+    EditedBusinessMessageHandler,
+    EditedChannelPostHandler,
+    EditedMessageHandler,
+    GuestMessageHandler,
     InlineQueryHandler,
+    ManagedBotHandler,
     MessageHandler,
+    MessageReactionCountHandler,
+    MessageReactionHandler,
+    MyChatMemberHandler,
+    PollAnswerHandler,
+    PollHandler,
+    PreCheckoutQueryHandler,
+    PurchasedPaidMediaHandler,
+    RemovedChatBoostHandler,
+    SharedWidgetQueryHandler,
+    ShippingQueryHandler,
+    StoppedMessageGenerationHandler,
+    SubscriptionHandler,
+    WidgetQueryHandler,
 )
 from .telegram_models import Update
+
+# Update field -> handler base class. `message` is handled separately,
+# because commands and other messages have different handlers.
+HANDLERS = {
+    "edited_message": EditedMessageHandler,
+    "channel_post": ChannelPostHandler,
+    "edited_channel_post": EditedChannelPostHandler,
+    "guest_message": GuestMessageHandler,
+    "stopped_message_generation": StoppedMessageGenerationHandler,
+    "callback_query": CallbackQueryHandler,
+    "inline_query": InlineQueryHandler,
+    "chosen_inline_result": ChosenInlineResultHandler,
+    "widget_query": WidgetQueryHandler,
+    "shared_widget_query": SharedWidgetQueryHandler,
+    "shipping_query": ShippingQueryHandler,
+    "pre_checkout_query": PreCheckoutQueryHandler,
+    "purchased_paid_media": PurchasedPaidMediaHandler,
+    "subscription": SubscriptionHandler,
+    "business_connection": BusinessConnectionHandler,
+    "business_message": BusinessMessageHandler,
+    "edited_business_message": EditedBusinessMessageHandler,
+    "deleted_business_messages": DeletedBusinessMessagesHandler,
+    "my_chat_member": MyChatMemberHandler,
+    "chat_member": ChatMemberHandler,
+    "chat_join_request": ChatJoinRequestHandler,
+    "chat_boost": ChatBoostHandler,
+    "removed_chat_boost": RemovedChatBoostHandler,
+    "message_reaction": MessageReactionHandler,
+    "message_reaction_count": MessageReactionCountHandler,
+    "poll": PollHandler,
+    "poll_answer": PollAnswerHandler,
+    "managed_bot": ManagedBotHandler,
+}
 
 
 class Dispatcher:
@@ -19,12 +77,9 @@ class Dispatcher:
 
     Methods:
         dispatch():
-            - command (text starts with '/')                    -> CommandHandler subclasses
-            - regular message                                    -> MessageHandler subclasses
-            - callback query                                     -> CallBackQueryHandler subclasses
-            - inline query                                       -> InlineQueryHandler subclasses
-            - chosen inline result                               -> ChosenInlineResultHandler subclasses
-            - anything else                                      -> ignored
+            - command (message text starts with '/')  -> CommandHandler subclasses
+            - any other message                       -> MessageHandler subclasses
+            - every other update type                 -> see HANDLERS
     """
 
     def __init__(self, update: Update | dict | str | bytes):
@@ -66,13 +121,9 @@ class Dispatcher:
                 return CommandHandler
             return MessageHandler
 
-        if self.update.callback_query:
-            return CallbackQueryHandler
+        for field, base in HANDLERS.items():
+            if getattr(self.update, field):
+                return base
 
-        if self.update.inline_query:
-            return InlineQueryHandler
-
-        if self.update.chosen_inline_result:
-            return ChosenInlineResultHandler
-
+        # An update type this version of the package does not know yet.
         return None

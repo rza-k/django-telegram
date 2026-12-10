@@ -424,10 +424,9 @@ def describe_update(update) -> str:
         return "message"
     if update.callback_query:
         return f"callback {(update.callback_query.data or '')[:40]}".rstrip()
-    if update.inline_query:
-        return "inline query"
-    if update.chosen_inline_result:
-        return "chosen inline result"
+    for name in type(update).model_fields:
+        if name != "update_id" and getattr(update, name):
+            return name.replace("_", " ")
     return "update"
 
 

@@ -1,7 +1,35 @@
 from .dispatcher import Dispatcher  # noqa: F401, I001
-from .handlers import (
-    CommandHandler, MessageHandler, CallbackQueryHandler,  # noqa: F401
-    InlineQueryHandler, ChosenInlineResultHandler,  # noqa: F401
+from .handlers import (  # noqa: F401
+    BusinessConnectionHandler,
+    BusinessMessageHandler,
+    CallbackQueryHandler,
+    ChannelPostHandler,
+    ChatBoostHandler,
+    ChatJoinRequestHandler,
+    ChatMemberHandler,
+    ChosenInlineResultHandler,
+    CommandHandler,
+    DeletedBusinessMessagesHandler,
+    EditedBusinessMessageHandler,
+    EditedChannelPostHandler,
+    EditedMessageHandler,
+    GuestMessageHandler,
+    InlineQueryHandler,
+    ManagedBotHandler,
+    MessageHandler,
+    MessageReactionCountHandler,
+    MessageReactionHandler,
+    MyChatMemberHandler,
+    PollAnswerHandler,
+    PollHandler,
+    PreCheckoutQueryHandler,
+    PurchasedPaidMediaHandler,
+    RemovedChatBoostHandler,
+    SharedWidgetQueryHandler,
+    ShippingQueryHandler,
+    StoppedMessageGenerationHandler,
+    SubscriptionHandler,
+    WidgetQueryHandler,
 )
 from .telegram import Telegram  # noqa: F401
-from .telegram_models import Update  # noqa: W292, F401
+from .telegram_models import Update  # noqa: F401
