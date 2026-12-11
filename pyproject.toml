@@ -1,8 +1,10 @@
 [project]
 name = "django-telegram-bot-api"
-version = "0.1.8"
+version = "0.1.9"
 description = "A typed Telegram Bot API client for Django"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "reza", email = "rza.karampour@gmail.com" }
 ]
@@ -26,3 +28,8 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "django_telegram"
+
+[project.urls]
+Repository = "https://github.com/rza-k/django-telegram"
+Issues = "https://github.com/rza-k/django-telegram/issues"
+Documentation = "https://rza-k.github.io/django-telegram/"
