@@ -1,6 +1,6 @@
 [project]
 name = "django-telegram-bot-api"
-version = "0.1.9"
+version = "0.1.10"
 description = "A typed Telegram Bot API client for Django"
 readme = "README.md"
 license = "MIT"
@@ -8,10 +8,9 @@ license-files = ["LICENSE"]
 authors = [
     { name = "reza", email = "rza.karampour@gmail.com" }
 ]
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 dependencies = [
     "django>=6.1.2",
-    "djangorestframework>=3.18.3",
     "pydantic",
     "requests>=2.34.2",
     "rich>=15.0.0",

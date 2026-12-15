@@ -4,10 +4,10 @@ The package is published on PyPI as `django-telegram-bot-api`.
 
 ## Requirements
 
-- Python 3.13 or newer
+- Python 3.12 or newer
 - Django 6.1.2 or newer
 
-`django`, `djangorestframework`, `pydantic`, `requests` and `rich` are
+`django`, `pydantic`, `requests` and `rich` are
 installed as dependencies.
 
 ## Install

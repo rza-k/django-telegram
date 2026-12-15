@@ -5,7 +5,7 @@
 **A typed, synchronous Telegram Bot API client for Django.**
 
 [![PyPI](https://img.shields.io/pypi/v/django-telegram-bot-api)](https://pypi.org/project/django-telegram-bot-api/)
-![Python](https://img.shields.io/badge/python-3.13%2B-blue)
+![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Django](https://img.shields.io/badge/django-6.1.2%2B-092E20)
 [![Docs](https://img.shields.io/badge/docs-online-indigo)](https://rza-k.github.io/django-telegram/)
 
@@ -122,7 +122,7 @@ remaining steps (URL and webhook registration) and error handling.
 
 ## ✅ Requirements
 
-- Python 3.13+
+- Python 3.12+
 - Django 6.1.2+
 
 ## 🤝 Contributing

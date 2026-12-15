@@ -34,7 +34,7 @@ print(message.message_id, message.chat.id)
 
 ## Requirements
 
-- Python 3.13 or newer
+- Python 3.12 or newer
 - Django 6.1.2 or newer
 
 ## Getting started

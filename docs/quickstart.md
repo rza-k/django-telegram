@@ -3,7 +3,7 @@
 Build a bot that answers `/start`. This page uses the simplest setup; the other
 pages explain each part in detail.
 
-You need Python 3.13+, a Django 6.1.2+ project, a bot token from
+You need Python 3.12+, a Django 6.1.2+ project, a bot token from
 [@BotFather](https://t.me/BotFather) and a public HTTPS address (for local
 development, a tunnel such as [ngrok](https://ngrok.com/)).
 
