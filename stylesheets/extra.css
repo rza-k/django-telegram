@@ -1,0 +1,11 @@
+/* A thin line instead of the header shadow. */
+.md-header,
+.md-header--shadow {
+  box-shadow: none;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+/* No footer: the sidebar already covers navigation. */
+.md-footer {
+  display: none;
+}
